@@ -1,0 +1,3 @@
+product_id,product_name,brand_name,merchant_category,search_price,currency,aw_deep_link,merchant_image_url,description,colour,size,in_stock
+101,Classic Slim Fit White Shirt,Charles Tyrwhitt,Shirts,45.00,GBP,http://example.com/1,http://example.com/1.jpg,White cotton dress shirt.,White,M,1
+102,Navy Tailored Wool Trousers,Reiss,Trousers,110.00,GBP,http://example.com/2,http://example.com/2.jpg,Smart navy wool trousers.,Navy,32R,1
