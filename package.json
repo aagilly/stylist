@@ -4,7 +4,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "ingest": "tsx src/ingest/ingest.ts"
+    "ingest": "tsx src/ingest/ingest.ts",
+    "start": "tsx src/api/server.ts"
   },
   "keywords": [],
   "author": "",
