@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "ingest": "tsx src/ingest/ingest.ts"
   },
   "keywords": [],
   "author": "",
@@ -11,7 +12,6 @@
   "description": "",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",
-    "better-sqlite3": "^13.0.3",
     "csv-parse": "^7.0.3",
     "fastify": "^5.12.5",
     "ts-node": "^10.9.2",
@@ -19,8 +19,8 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.4",
+    "tsx": "^4.23.15",
     "vitest": "^5.0.3"
   }
 }
