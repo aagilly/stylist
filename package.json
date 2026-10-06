@@ -5,7 +5,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "ingest": "tsx src/ingest/ingest.ts",
-    "start": "tsx src/api/server.ts"
+    "start": "tsx src/api/server.ts",
+    "classify": "tsx src/enrich/classify.ts"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +16,7 @@
     "@anthropic-ai/sdk": "^0.131.0",
     "@fastify/cors": "^11.3.0",
     "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.5",
     "fastify": "^5.12.5",
     "ts-node": "^10.9.2",
     "typescript": "^7.0.2",
