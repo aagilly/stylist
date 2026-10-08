@@ -1,6 +1,7 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import path from "path";
+import { getRankedProducts } from "../engine/scoring.js";
 import { DatabaseSync } from "node:sqlite";
 
 const db = new DatabaseSync(path.resolve("data/stylist.db"));
@@ -13,8 +14,7 @@ await app.register(cors, {
 
 
 app.get("/products", () => {
-  const rows = db.prepare("SELECT * FROM products").all();
-  return rows;
+  return getRankedProducts(1);
 });
 
 app.listen({ port: 3000 }, (err, address) => {
