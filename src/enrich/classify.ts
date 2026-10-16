@@ -1,44 +1,13 @@
 import "dotenv/config";
 import Anthropic from "@anthropic-ai/sdk";
-import { DatabaseSync } from "node:sqlite";
-import path from "path";
+import { createTables, getUnclassifiedProducts, upsertFitAttributes, closeDb } from "../repository/productRepository.js";
 
 const client = new Anthropic();
-const db = new DatabaseSync(path.resolve("data/stylist.db"));
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS fit_attributes (
-    product_id TEXT PRIMARY KEY,
-    garment_type TEXT,
-    waistline TEXT,
-    silhouette TEXT,
-    length TEXT,
-    sleeve TEXT,
-    neckline TEXT
-  )
-`);
-
-const getUnclassified = db.prepare(`
-  SELECT p.product_id, p.product_name, p.description
-  FROM products p
-  WHERE NOT EXISTS (
-    SELECT 1 FROM fit_attributes f WHERE f.product_id = p.product_id
-  )
-`);
-
-const insertAttributes = db.prepare(`
-  INSERT OR REPLACE INTO fit_attributes
-  (product_id, garment_type, waistline, silhouette, length, sleeve, neckline)
-  VALUES
-  (@product_id, @garment_type, @waistline, @silhouette, @length, @sleeve, @neckline)
-`);
+createTables();
 
 async function classify() {
-  const products = getUnclassified.all() as Array<{
-    product_id: string;
-    product_name: string;
-    description: string;
-  }>;
+  const products = getUnclassifiedProducts();
 
   console.log(`🔍 Classifying ${products.length} products...`);
 
@@ -65,10 +34,7 @@ Description: ${product.description}`
 
     try {
       const attrs = JSON.parse(text.replace(/```json|```/g, "").trim());
-      insertAttributes.run({
-        product_id: product.product_id,
-        ...attrs
-      });
+      upsertFitAttributes(product.product_id, attrs);
       console.log(`  ✅ ${product.product_name}: ${attrs.waistline}, ${attrs.silhouette}`);
     } catch {
       console.error(`  ❌ Failed to parse response for ${product.product_name}: ${text}`);
@@ -76,7 +42,7 @@ Description: ${product.description}`
   }
 
   console.log("✅ Classification complete");
-  db.close();
+  closeDb();
 }
 
 classify().catch((err) => {
