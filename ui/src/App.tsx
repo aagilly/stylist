@@ -49,8 +49,6 @@ const MEASUREMENT_FIELDS: { key: keyof Measurements; label: string }[] = [
 
 const DIMENSIONS = ["waistline", "silhouette", "neckline", "sleeve", "length"];
 
-const PROFILE_TAB = "My profile";
-
 const inputStyle = {
   width: "100%",
   padding: "6px 8px",
@@ -63,6 +61,7 @@ const inputStyle = {
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
   const [filter, setFilter] = useState<string>("All");
+  const [showProfile, setShowProfile] = useState(false);
   const [measurements, setMeasurements] = useState<FormMeasurements | null>(null);
   const [preferences, setPreferences] = useState<FormPreference[]>([]);
   const [saving, setSaving] = useState(false);
@@ -137,7 +136,7 @@ function App() {
     setPreferences((prev) => prev.map((p, i) => (i === index ? { ...p, points } : p)));
   }
 
-  const categories = ["All", "Dresses", "Shorts", "Tops", PROFILE_TAB];
+  const categories = ["All", "Dresses", "Shorts", "Tops"];
 
   // Spec order first, then any other dimensions found in the data
   const dimensions = [
@@ -150,32 +149,78 @@ function App() {
     : products.filter((p) => p.category === filter);
 
   return (
-    <div style={{ maxWidth: 800, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
-      <h1 style={{ fontSize: 28, marginBottom: 8 }}>Personal Stylist</h1>
-      <p style={{ color: "#666", marginBottom: 24 }}>
-        Ranked by how well each item suits you
-      </p>
-
-      <div style={{ display: "flex", gap: 8, marginBottom: 24 }}>
-        {categories.map((cat) => (
+    <div style={{ fontFamily: "sans-serif", textAlign: "left" }}>
+      <header style={{ borderBottom: "1px solid #e0e0e0" }}>
+        <div style={{
+          maxWidth: 800,
+          margin: "0 auto",
+          padding: "16px 24px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16,
+        }}>
+          <div>
+            <h1 style={{ fontSize: 24, margin: 0 }}>Personal Stylist</h1>
+            <p style={{ color: "#666", fontSize: 13, margin: "4px 0 0" }}>
+              Ranked by how well each item suits you
+            </p>
+          </div>
           <button
-            key={cat}
-            onClick={() => setFilter(cat)}
+            onClick={() => setShowProfile(true)}
+            aria-pressed={showProfile}
             style={{
-              padding: "8px 16px",
-              borderRadius: 20,
-              border: "1px solid #ccc",
-              background: filter === cat ? "#222" : "#fff",
-              color: filter === cat ? "#fff" : "#222",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "6px 12px",
+              borderRadius: 6,
+              border: `1px solid ${showProfile ? "#222" : "#ccc"}`,
+              background: showProfile ? "#f2f2f2" : "transparent",
+              color: "#222",
+              fontWeight: showProfile ? 600 : 400,
+              fontSize: 14,
               cursor: "pointer",
+              whiteSpace: "nowrap",
             }}
           >
-            {cat}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4 4-7 8-7s8 3 8 7" />
+            </svg>
+            My profile
           </button>
-        ))}
+        </div>
+      </header>
+
+      <main style={{ maxWidth: 800, margin: "0 auto", padding: 24 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 24 }}>
+        {categories.map((cat) => {
+          const active = !showProfile && filter === cat;
+          return (
+            <button
+              key={cat}
+              onClick={() => {
+                setFilter(cat);
+                setShowProfile(false);
+              }}
+              style={{
+                padding: "8px 16px",
+                borderRadius: 20,
+                border: "1px solid #ccc",
+                background: active ? "#222" : "#fff",
+                color: active ? "#fff" : "#222",
+                cursor: "pointer",
+              }}
+            >
+              {cat}
+            </button>
+          );
+        })}
       </div>
 
-      {filter === PROFILE_TAB ? (
+      {showProfile ? (
         <div style={{ border: "1px solid #e0e0e0", borderRadius: 8, padding: 16 }}>
           {!measurements ? (
             <p style={{ color: "#666" }}>Loading profile…</p>
@@ -323,6 +368,7 @@ function App() {
         ))}
       </div>
       )}
+      </main>
     </div>
   );
 }
