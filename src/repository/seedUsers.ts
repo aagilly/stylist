@@ -53,6 +53,7 @@ const insertPref = db.prepare(`
 `);
 
 const preferences = [
+  { dimension: "waistline",  value: "on the hip",        points: 3   },
   { dimension: "waistline",  value: "empire",        points: 3   },
   { dimension: "waistline",  value: "elasticated",   points: 2   },
   { dimension: "waistline",  value: "natural",       points: -99 },
