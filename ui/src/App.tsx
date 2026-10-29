@@ -1,86 +1,27 @@
 import { useEffect, useState } from "react";
-
-type Product = {
-  product_id: string;
-  product_name: string;
-  brand_name: string;
-  category: string;
-  price: number;
-  colour: string;
-  size: string;
-  deeplink: string;
-  image_url: string;
-  score: number;
-  reasons: string[];
-};
-
-type Measurements = {
-  bust_cm: number;
-  waist_cm: number;
-  hips_cm: number;
-  height_cm: number;
-  top_size: string;
-  bottom_size: string;
-};
-
-type Preference = {
-  dimension: string;
-  value: string;
-  points: number;
-};
-
-type Profile = {
-  measurements: Measurements;
-  preferences: Preference[];
-};
-
-type CalculatedStyle = {
-  body_shape: string;
-  body_type_desc: string;
-  preferences: Preference[];
-};
-
+import type { Product, Measurements, Profile, CalculatedStyle } from "./types";
+import ProductCard from "./components/ProductCard/ProductCard";
+import { DIMENSION_VALUES } from "./constants";
+import ProfilePanel from "./components/ProfilePanel/ProfilePanel";
 // Form inputs are held as strings so partial entries like "-" don't get clobbered while typing
 type FormMeasurements = Record<keyof Measurements, string>;
 type FormPreference = { dimension: string; value: string; points: string };
 
-const MEASUREMENT_FIELDS: { key: keyof Measurements; label: string }[] = [
-  { key: "bust_cm", label: "Bust (cm)" },
-  { key: "waist_cm", label: "Waist (cm)" },
-  { key: "hips_cm", label: "Hips (cm)" },
-  { key: "height_cm", label: "Height (cm)" },
-  { key: "top_size", label: "Top size" },
-  { key: "bottom_size", label: "Bottom size" },
-];
 
-// Valid attribute values per dimension - must match src/enrich/calculateMyStyle.ts
-const DIMENSION_VALUES: Record<string, string[]> = {
-  waistline: ["empire", "natural", "drop", "elasticated", "none"],
-  silhouette: ["a-line", "shift", "fit-and-flare", "slim", "wide-leg"],
-  neckline: ["v", "boat", "square", "round", "scoop"],
-  sleeve: ["sleeveless", "short", "long"],
-  length: ["mini", "knee", "midi", "midaxi", "maxi"],
-};
 
 const DIMENSIONS = Object.keys(DIMENSION_VALUES);
 
-const PREFERENCE_STATES = [
-  { points: 3, icon: "❤️", label: "Love it" },
-  { points: 1, icon: "👍", label: "Like it" },
-  { points: 0, icon: "−", label: "No preference" },
-  { points: -99, icon: "✗", label: "Not for me" },
-];
 
 const MISSING_MEASUREMENTS_ERROR = "Please fill in your measurements so we can calculate your style";
 
-const inputStyle = {
-  width: "100%",
-  padding: "6px 8px",
-  border: "1px solid #e0ddd4",
-  borderRadius: 4,
-  fontSize: 14,
-  boxSizing: "border-box" as const,
-};
+// const inputStyle = {
+//   width: "100%",
+//   padding: "6px 8px",
+//   border: "1px solid #e0ddd4",
+//   borderRadius: 4,
+//   fontSize: 14,
+//   boxSizing: "border-box" as const,
+// };
 
 function App() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -305,274 +246,26 @@ function App() {
         })}
       </div>
 
-      {showProfile ? (
-        <div style={{ background: "#fff", border: "0.5px solid #e0ddd4", borderRadius: 12, padding: 16 }}>
-          {!measurements ? (
-            <p style={{ color: "#666" }}>Loading profile…</p>
-          ) : (
-            <>
-              <h2 style={{ fontSize: 18, marginTop: 0 }}>Measurements</h2>
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
-                gap: 12,
-                marginBottom: 24,
-              }}>
-                {MEASUREMENT_FIELDS.map(({ key, label }) => (
-                  <label key={key} style={{ fontSize: 13, color: "#555" }}>
-                    {label}
-                    <input
-                      type="number"
-                      min={0}
-                      value={measurements[key]}
-                      onChange={(e) => setMeasurements({ ...measurements, [key]: e.target.value })}
-                      style={{ ...inputStyle, marginTop: 4 }}
-                    />
-                  </label>
-                ))}
-              </div>
-
-              <div style={{ marginBottom: 24 }}>
-                <button
-                  onClick={calculateStyle}
-                  disabled={calculating}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    padding: "8px 16px",
-                    borderRadius: 20,
-                    border: "1px solid #F5C2D8",
-                    background: "#F5C2D8",
-                    color: "#6a2a46",
-                    cursor: calculating ? "default" : "pointer",
-                    opacity: calculating ? 0.6 : 1,
-                  }}
-                >
-                  {calculating && (
-                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="3"
-                        strokeDasharray="42 100" strokeLinecap="round">
-                        <animateTransform attributeName="transform" type="rotate"
-                          from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite" />
-                      </circle>
-                    </svg>
-                  )}
-                  {calculating ? "Calculating your style…" : "Calculate my style"}
-                </button>
-                {styleError && (
-                  <p role="alert" style={{ fontSize: 13, color: "#c00", margin: "8px 0 0" }}>{styleError}</p>
-                )}
-                {calculatedStyle && (
-                  <div style={{
-                    marginTop: 12,
-                    padding: 12,
-                    borderRadius: 8,
-                    background: "#FAF8F2",
-                    border: "1px solid #e0ddd4",
-                  }}>
-                    <h3 style={{ fontSize: 15, margin: "0 0 6px", textTransform: "capitalize", color: "#6a2a46" }}>
-                      Your body shape: {calculatedStyle.body_shape}
-                    </h3>
-                    <p style={{ fontSize: 14, color: "#444", margin: "0 0 8px", lineHeight: 1.5 }}>
-                      {calculatedStyle.body_type_desc}
-                    </p>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
-                      <span style={{ fontSize: 12, color: "#666", marginRight: 4 }}>Suits you best:</span>
-                      {calculatedStyle.preferences.filter((p) => p.points === 3).map((p) => (
-                        <span key={`${p.dimension}:${p.value}`} style={{
-                          background: "#D4EDAA",
-                          border: "1px solid #D4EDAA",
-                          borderRadius: 4,
-                          padding: "2px 6px",
-                          fontSize: 12,
-                          color: "#3a5a1a",
-                        }}>
-                          {p.value} {p.dimension}
-                        </span>
-                      ))}
-                    </div>
-                    <p style={{ fontSize: 12, color: "#666", margin: "8px 0 0" }}>
-                      Your scoring preferences below have been filled in from this result.
-                      Adjust anything you like, then save.{" "}
-                      {preCalcPreferences && (
-                        <button
-                          onClick={discardCalculation}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            padding: 0,
-                            color: "#6a2a46",
-                            fontSize: 12,
-                            cursor: "pointer",
-                            textDecoration: "underline",
-                          }}
-                        >
-                          Discard suggestions
-                        </button>
-                      )}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <h2 style={{ fontSize: 18 }}>Scoring preferences</h2>
-              <p style={{ color: "#666", fontSize: 13, marginTop: 0 }}>
-                {PREFERENCE_STATES.map((s) => `${s.icon} ${s.label} (${s.points > 0 ? "+" : ""}${s.points})`).join(" · ")}.
-                Items marked “Not for me” are hidden.
-              </p>
-              {dimensions.map((dim) => {
-                // Every valid value for this dimension, plus any other values already saved
-                const values = [
-                  ...(DIMENSION_VALUES[dim] ?? []),
-                  ...preferences
-                    .filter((p) => p.dimension === dim && !(DIMENSION_VALUES[dim] ?? []).includes(p.value))
-                    .map((p) => p.value),
-                ];
-                if (values.length === 0) return null;
-                return (
-                  <div key={dim} style={{ marginBottom: 16 }}>
-                    <h3 style={{ fontSize: 14, textTransform: "capitalize", margin: "0 0 6px" }}>{dim}</h3>
-                    {values.map((value) => {
-                      const saved = preferences.find((p) => p.dimension === dim && p.value === value);
-                      const points = saved ? Number(saved.points) : 0;
-                      const isCustom = !PREFERENCE_STATES.some((s) => s.points === points);
-                      return (
-                        <div
-                          key={value}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "4px 0",
-                            borderBottom: "1px solid #f0f0f0",
-                          }}
-                        >
-                          <span style={{ fontSize: 14 }}>
-                            {value}
-                            {isCustom && (
-                              <span style={{ fontSize: 12, color: "#999", marginLeft: 6 }}>
-                                (custom: {points > 0 ? "+" : ""}{points})
-                              </span>
-                            )}
-                          </span>
-                          <div role="radiogroup" aria-label={`${dim} ${value}`} style={{ display: "flex", gap: 4 }}>
-                            {PREFERENCE_STATES.map((s) => {
-                              const selected = points === s.points;
-                              return (
-                                <button
-                                  key={s.points}
-                                  role="radio"
-                                  aria-checked={selected}
-                                  title={`${s.label} (${s.points > 0 ? "+" : ""}${s.points})`}
-                                  onClick={() => setPoints(dim, value, s.points)}
-                                  style={{
-                                    width: 32,
-                                    height: 28,
-                                    borderRadius: 6,
-                                    border: `1px solid ${selected ? "#2c4a10" : "#e0ddd4"}`,
-                                    background: selected ? "#D4EDAA" : "#fff",
-                                    color: s.points === -99 ? "#c00" : "#2c4a10",
-                                    fontSize: 14,
-                                    fontWeight: 600,
-                                    cursor: "pointer",
-                                    opacity: selected ? 1 : 0.45,
-                                  }}
-                                >
-                                  {s.icon}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <button
-                  onClick={saveProfile}
-                  disabled={saving}
-                  style={{
-                    padding: "8px 16px",
-                    borderRadius: 20,
-                    border: "1px solid #D4EDAA",
-                    background: "#D4EDAA",
-                    color: "#2c4a10",
-                    cursor: saving ? "default" : "pointer",
-                    opacity: saving ? 0.6 : 1,
-                  }}
-                >
-                  {saving ? "Saving…" : "Save changes"}
-                </button>
-                {status && (
-                  <span style={{ fontSize: 13, color: status.startsWith("Error") ? "#c00" : "#3a5a1a" }}>
-                    {status}
-                  </span>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-      ) : (
-      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {showProfile ? (<ProfilePanel     measurements={measurements}
+          setMeasurements={setMeasurements}
+          preferences={preferences}
+          saving={saving}
+          status={status}
+          calculating={calculating}
+          styleError={styleError}
+          calculatedStyle={calculatedStyle}
+          preCalcPreferences={preCalcPreferences}
+          dimensions={dimensions}
+          calculateStyle={calculateStyle}
+          saveProfile={saveProfile}
+          discardCalculation={discardCalculation}
+          setPoints={setPoints}/>) : (
+        
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {filtered.map((p) => (
-          <div
-            key={p.product_id}
-            style={{
-              background: "#fff",
-              border: "0.5px solid #e0ddd4",
-              borderRadius: 12,
-              padding: 16,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-            }}
-          >
-            <div style={{ flex: 1 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                <h2 style={{ fontSize: 16, margin: 0 }}>{p.product_name}</h2>
-                <span style={{
-                  background: "#F5C2D8",
-                  color: "#6a2a46",
-                  borderRadius: 12,
-                  padding: "2px 8px",
-                  fontSize: 12,
-                  fontWeight: 600
-                }}>
-                  Score: {p.score}
-                </span>
-              </div>
-              <p style={{ color: "#666", fontSize: 14, margin: "0 0 8px" }}>
-                {p.brand_name} · {p.colour} · Size {p.size} · £{p.price}
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 8 }}>
-                {p.reasons.map((r, i) => (
-                  <span key={i} style={{
-                    background: "#D4EDAA",
-                    borderRadius: 4,
-                    padding: "2px 6px",
-                    fontSize: 11,
-                    color: "#3a5a1a"
-                  }}>
-                    {r}
-                  </span>
-                ))}
-              </div>
-              <a
-                href={p.deeplink}
-                target="_blank"
-                rel="noreferrer"
-                style={{ fontSize: 13, color: "#6a2a46" }}
-              >
-                View product →
-              </a>
-            </div>
-          </div>
+          <ProductCard key={p.product_id} product={p} />
         ))}
-      </div>
+        </div>
       )}
       </main>
     </div>
