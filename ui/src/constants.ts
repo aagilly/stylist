@@ -24,3 +24,8 @@ export const PREFERENCE_STATES = [
   { points: 0, icon: "−", label: "No preference" },
   { points: -99, icon: "✗", label: "Not for me" },
 ];
+
+export const DIMENSIONS = Object.keys(DIMENSION_VALUES);
+
+
+export const MISSING_MEASUREMENTS_ERROR = "Please fill in your measurements so we can calculate your style";
