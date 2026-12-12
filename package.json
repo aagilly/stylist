@@ -7,7 +7,10 @@
     "ingest": "tsx src/ingest/ingest.ts",
     "start": "tsx src/api/server.ts",
     "classify": "tsx src/enrich/classify.ts",
-    "seedUsers": "tsx src/repository/seedUsers.ts"
+    "seedUsers": "tsx src/repository/seedUsers.ts",
+"dev": "concurrently -n api,ui -c green,magenta \"npm start\" \"npm run dev --prefix ui\"",
+"setup": "npm install && npm install --prefix ui",
+"data": "npm run ingest && npm run classify"
   },
   "keywords": [],
   "author": "",
@@ -25,6 +28,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.4",
+    "concurrently": "^10.1.0",
     "tsx": "^4.23.15",
     "vitest": "^5.0.3"
   }
