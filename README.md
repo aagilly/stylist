@@ -54,8 +54,12 @@ You need Node 22.5 or later and an Anthropic API key.
 # 1. Install dependencies (root and ui/)
 npm run setup
 
-# 2. Add your key to a .env file in the project root
-#    ANTHROPIC_API_KEY=<your key>
+# 2. Create a .env file in the project root (next to package.json)
+#    with one line, using your key from console.anthropic.com:
+#
+#    ANTHROPIC_API_KEY=your-key-here
+#
+#    The .env file is in .gitignore, so it is never committed.
 
 # 3. First run only: create the user and default preferences
 npm run seedUsers
