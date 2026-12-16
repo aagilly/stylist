@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "ingest": "tsx src/ingest/ingest.ts",
     "start": "tsx src/api/server.ts",
     "classify": "tsx src/enrich/classify.ts",
