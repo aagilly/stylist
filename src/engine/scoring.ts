@@ -2,9 +2,13 @@ import "dotenv/config";
 import { DatabaseSync } from "node:sqlite";
 import path from "path";
 
-const db = new DatabaseSync(path.resolve("data/stylist.db"));
+// Opened on first use, so importing this file (e.g. in tests) doesn't touch the database.
+let _db: DatabaseSync | undefined;
+function getDb(): DatabaseSync {
+  return (_db ??= new DatabaseSync(path.resolve("data/stylist.db")));
+}
 
-type Product = {
+export type Product = {
   product_id: string;
   product_name: string;
   brand_name: string;
@@ -25,26 +29,26 @@ type Product = {
   neckline: string;
 };
 
-type ScoredProduct = Product & {
+export type ScoredProduct = Product & {
   score: number;
   reasons: string[];
 };
 
-type Preference = {
+export type Preference = {
   dimension: string;
   value: string;
   points: number;
 };
 
 function getPreferences(userId: number): Preference[] {
-  return db.prepare(`
+  return getDb().prepare(`
     SELECT dimension, value, points
     FROM scoring_preferences
     WHERE user_id = ?
   `).all(userId) as Preference[];
 }
 
-function scoreProduct(product: Product, preferences: Preference[]): ScoredProduct {
+export function scoreProduct(product: Product, preferences: Preference[]): ScoredProduct {
   let points = 0;
   const reasons: string[] = [];
 
@@ -61,18 +65,23 @@ function scoreProduct(product: Product, preferences: Preference[]): ScoredProduc
   return { ...product, score: points, reasons };
 }
 
+/** Scores every product, hides those below zero, and sorts best first. */
+export function rankProducts(products: Product[], preferences: Preference[]): ScoredProduct[] {
+  return products
+    .map(product => scoreProduct(product, preferences))
+    .filter(product => product.score >= 0)
+    .sort((a, b) => b.score - a.score);
+}
+
 export function getRankedProducts(userId: number = 1) {
   const preferences = getPreferences(userId);
 
-  const rows = db.prepare(`
+  const rows = getDb().prepare(`
     SELECT p.*, f.garment_type, f.waistline, f.silhouette, f.length, f.sleeve, f.neckline
     FROM products p
     JOIN fit_attributes f ON p.product_id = f.product_id
     WHERE p.in_stock = 1
   `).all() as Product[];
 
-  return rows
-    .map(product => scoreProduct(product, preferences))
-    .filter(product => product.score >= 0)
-    .sort((a, b) => b.score - a.score);
+  return rankProducts(rows, preferences);
 }
