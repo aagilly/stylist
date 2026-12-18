@@ -1,5 +1,7 @@
 # Stylist
 
+[![CI](https://github.com/aagilly/stylist/actions/workflows/ci.yml/badge.svg)](https://github.com/aagilly/stylist/actions/workflows/ci.yml)
+
 A personal styling tool that helps women find clothes that suit their shape.
 
 You enter your measurements and rate garment features (waistlines, sleeves, lengths, necklines and so on). The app then ranks products, shows a plain-English reason for each match, and links through to the retailer to buy.
