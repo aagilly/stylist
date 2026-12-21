@@ -3,6 +3,7 @@ import ProductCard from "./components/ProductCard/ProductCard";
 import ProfilePanel from "./components/ProfilePanel/ProfilePanel";
 import { useProducts } from "./hooks/useProducts";
 import { useProfile } from "./hooks/useProfile";
+import { useCalculateStyle } from "./hooks/useCalculateStyle";
 
 
 
@@ -12,6 +13,9 @@ function App() {
   const [showProfile, setShowProfile] = useState(false);
   const { products, loadProducts } = useProducts();
   const profile = useProfile(loadProducts);
+  const calc = useCalculateStyle(profile);
+  // A successful save makes the saved preferences the new baseline, so the calculation can no longer be discarded
+  const saveProfile = () => profile.saveProfile(calc.clearPreCalcPreferences);
   const categories = ["All", "Dresses", "Shorts", "Tops"];
   const filtered = filter === "All"
     ? products
@@ -89,7 +93,7 @@ function App() {
         })}
       </div>
 
-      {showProfile ? <ProfilePanel {...profile} /> : (    
+      {showProfile ? <ProfilePanel {...profile} {...calc} saveProfile={saveProfile} /> : (    
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         {filtered.map((p) => (
           <ProductCard key={p.product_id} product={p} />
