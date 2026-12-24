@@ -75,6 +75,8 @@ npm run dev
 
 Then open http://localhost:5173.
 
+The UI calls the API at `http://localhost:3000` by default. To point a build at another API, set `VITE_API_URL` when building, for example `VITE_API_URL=https://api.example.com npm run build --prefix ui`.
+
 `npm run seedUsers` resets the saved profile to its defaults, so only run it on a fresh setup.
 
 The API key is only used on the server. It is never sent to the browser.

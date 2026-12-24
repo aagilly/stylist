@@ -4,7 +4,7 @@ import type {
   FormMeasurements,
   FormPreference,
 } from "../types";
-import { DIMENSIONS } from "../constants";
+import { API_BASE_URL, DIMENSIONS } from "../constants";
 
 export function useProfile(loadProducts: () => void) {
   const [measurements, setMeasurements] = useState<FormMeasurements | null>(null);
@@ -26,7 +26,7 @@ export function useProfile(loadProducts: () => void) {
   }, []);
 
   useEffect(() => {
-    fetch("http://localhost:3000/profile")
+    fetch(`${API_BASE_URL}/profile`)
       .then((res) => res.json())
       .then((data) => applyProfile(data));
   }, [applyProfile]);
@@ -52,7 +52,7 @@ export function useProfile(loadProducts: () => void) {
 
     setSaving(true);
     setStatus("");
-    fetch("http://localhost:3000/profile", {
+    fetch(`${API_BASE_URL}/profile`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

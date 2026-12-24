@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Product } from "../types";
+import { API_BASE_URL } from "../constants";
 
 export function useProducts (){
     const [products, setProducts] = useState<Product[]> ([]); 
 
     const loadProducts = useCallback(() => {
-    fetch("http://localhost:3000/products")
+    fetch(`${API_BASE_URL}/products`)
       .then((res) => res.json())
       .then((data) => setProducts(data));
   },[] ); 
