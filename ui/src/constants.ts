@@ -29,3 +29,6 @@ export const DIMENSIONS = Object.keys(DIMENSION_VALUES);
 
 
 export const MISSING_MEASUREMENTS_ERROR = "Please fill in your measurements so we can calculate your style";
+// Base URL of the API. Set VITE_API_URL at build time for a deployed API.
+export const API_BASE_URL: string =
+  import.meta.env.VITE_API_URL ?? "http://localhost:3000";

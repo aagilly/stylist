@@ -6,7 +6,7 @@ import type {
   FormMeasurements,
   FormPreference,
 } from "../types";
-import { MISSING_MEASUREMENTS_ERROR } from "../constants";
+import { API_BASE_URL, MISSING_MEASUREMENTS_ERROR } from "../constants";
 
 type UseCalculateStyleArgs = {
   measurements: FormMeasurements | null;
@@ -48,7 +48,7 @@ export function useCalculateStyle({
     setCalculating(true);
     setStyleError("");
     setStatus("");
-    fetch("http://localhost:3000/calculateStyle", {
+    fetch(`${API_BASE_URL}/calculateStyle`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
